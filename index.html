@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Quiz Mbahdrong</title>
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:yellow;
+text-align:center;
+}
+
+.top-left{
+position:absolute;
+left:10px;
+top:10px;
+font-weight:bold;
+}
+
+.top-right{
+position:absolute;
+right:10px;
+top:10px;
+cursor:pointer;
+}
+
+.timer{
+position:absolute;
+right:60px;
+top:10px;
+font-weight:bold;
+}
+
+.center{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+}
+
+.bottom-right{
+position:absolute;
+right:10px;
+bottom:10px;
+cursor:pointer;
+}
+
+.bottom-left{
+position:absolute;
+left:10px;
+bottom:10px;
+cursor:pointer;
+}
+
+button{
+padding:10px 20px;
+font-size:16px;
+margin:5px;
+cursor:pointer;
+}
+
+#leaderboard{
+display:none;
+background:white;
+min-height:100vh;
+padding-top:50px;
+}
+
+.rank1{background:gold;padding:10px;}
+.rank2{background:silver;padding:10px;}
+.rank3{background:#cd7f32;padding:10px;}
+</style>
+</head>
+<body>
+
+<div class="top-left">by mbahdrong</div>
+
+<div class="timer" id="timer">16</div>
+
+<div class="top-right">
+<img src="bug.png" width="40" onclick="reportBug()">
+</div>
+
+<div class="center" id="main">
+<h1>Quiz Mbahdrong</h1>
+<img src="start.png" width="200" onclick="startQuiz()" style="cursor:pointer;">
+</div>
+
+<div class="bottom-right">
+<img src="suggestion.png" width="40" onclick="suggestion()">
+</div>
+
+<div class="bottom-left">
+<button onclick="adminLogin()">Tools Admin</button>
+</div>
+
+<audio id="click" src="click.wav"></audio>
+<audio id="ding" src="dingg.wav"></audio>
+<audio id="buzz" src="buzz.wav"></audio>
+<audio id="timerSound" src="timer.wav"></audio>
+<audio id="trumpet" src="trumpet.wav"></audio>
+
+<div id="leaderboard">
+<h2>LEADERBOARD</h2>
+<div id="board"></div>
+<br>
+<img src="gift.png" width="120" onclick="window.location='https://link.dana.id/danakaget?c=schwdazce&r=eLEzNK&orderId=20260302101214187415010300166545866894957'">
+</div>
+
+<script>
+
+let online=true;
+let usn="";
+let score=0;
+let current=0;
+let timeLeft=16;
+let timerInterval;
+let leaderboard=[];
+
+const questions=[
+{q:"Kota apa ibu kota Indonesia?",a:"jakarta"},
+{q:"Negara dengan menara Eiffel?",a:"prancis"},
+{q:"Klub bola Messi sekarang (MLS)?",a:"inter miami"},
+{q:"Hewan paling besar?",a:"paus"},
+{q:"Kota di Jepang terkenal anime?",a:"tokyo"},
+{q:"Negara bendera merah putih?",a:"indonesia"},
+{q:"Klub bola Madrid warna putih?",a:"real madrid"},
+{q:"Hewan berkaki 8?",a:"laba laba"},
+{q:"Negara samba?",a:"brazil"},
+{q:"Kota dengan Big Ben?",a:"london"}
+];
+
+function reportBug(){
+window.location="https://wa.me/6283834448873";
+}
+
+function suggestion(){
+window.location="https://wa.me/6283834448873";
+}
+
+function adminLogin(){
+let u=prompt("Masukan USN");
+let k=prompt("Masukan Kode");
+
+if(u==="gondrong123" && k==="161211"){
+let action=prompt("1.Reset Leaderboard\n2.Server Online\n3.Server Offline");
+if(action=="1"){leaderboard=[];alert("Reset berhasil");}
+if(action=="2"){online=true;location.reload();}
+if(action=="3"){
+online=false;
+document.body.style.background="white";
+document.body.innerHTML="<h1 style='color:red;text-align:center;margin-top:200px;'>Web sedang offline</h1>";
+}
+}else{
+alert("Salah!");
+}
+}
+
+function startQuiz(){
+if(!online){return;}
+document.getElementById("click").play();
+usn=prompt("Masukan USN kamu");
+if(!usn)return;
+score=0;
+current=0;
+nextQuestion();
+}
+
+function nextQuestion(){
+if(current>=questions.length){
+finishQuiz();
+return;
+}
+timeLeft=16;
+document.getElementById("timer").innerText=timeLeft;
+document.getElementById("main").innerHTML=
+"<h2>"+questions[current].q+"</h2>"+
+"<input id='answer'><br>"+
+"<button onclick='checkAnswer()'>Jawab</button>";
+
+timerInterval=setInterval(()=>{
+timeLeft--;
+document.getElementById("timer").innerText=timeLeft;
+document.getElementById("timerSound").play();
+if(timeLeft<=0){
+clearInterval(timerInterval);
+score+=5;
+current++;
+nextQuestion();
+}
+},1000);
+}
+
+function checkAnswer(){
+clearInterval(timerInterval);
+let ans=document.getElementById("answer").value.toLowerCase();
+if(ans===questions[current].a){
+score+=10;
+document.getElementById("ding").play();
+}else{
+score+=5;
+document.body.style.background="red";
+setTimeout(()=>{document.body.style.background="yellow";},1000);
+document.getElementById("buzz").play();
+}
+current++;
+nextQuestion();
+}
+
+function finishQuiz(){
+document.getElementById("trumpet").play();
+leaderboard.push({name:usn,score:score});
+leaderboard.sort((a,b)=>b.score-a.score);
+showLeaderboard();
+}
+
+function showLeaderboard(){
+document.body.style.background="white";
+document.getElementById("main").style.display="none";
+document.getElementById("leaderboard").style.display="block";
+
+let html="";
+for(let i=0;i<leaderboard.length && i<10;i++){
+let cls="";
+if(i==0)cls="rank1";
+if(i==1)cls="rank2";
+if(i==2)cls="rank3";
+
+let medal="";
+if(i==0)medal="<img src='medal1.png' width='20'>";
+if(i==1)medal="<img src='medal2.png' width='20'>";
+if(i==2)medal="<img src='medal3.png' width='20'>";
+
+html+="<div class='"+cls+"'>"+medal+" "+leaderboard[i].name+" - "+leaderboard[i].score+"</div>";
+}
+document.getElementById("board").innerHTML=html;
+}
+
+</script>
+</body>
+</html>
